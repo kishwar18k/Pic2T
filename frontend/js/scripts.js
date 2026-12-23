@@ -1,0 +1,242 @@
+const storageKey = "reelquote.collection.v1";
+const quoteGrid = document.querySelector("#quote-grid");
+const emptyState = document.querySelector("#empty-state");
+const searchInput = document.querySelector("#search-input");
+const categoryFilter = document.querySelector("#category-filter");
+const quoteDialog = document.querySelector("#quote-dialog");
+const quoteForm = document.querySelector("#quote-form");
+const toast = document.querySelector("#toast");
+
+const starterQuotes = [
+  { id: "q-1", quote: "You do not have to see the whole staircase, just take the first step.", author: "Martin Luther King Jr.", category: "Mindset", reel: "", favorite: true, createdAt: daysAgo(0) },
+  { id: "q-2", quote: "The secret of getting ahead is getting started.", author: "Mark Twain", category: "Growth", reel: "", favorite: true, createdAt: daysAgo(1) },
+  { id: "q-3", quote: "Almost everything will work again if you unplug it for a few minutes, including you.", author: "Anne Lamott", category: "Life", reel: "", favorite: false, createdAt: daysAgo(2) },
+  { id: "q-4", quote: "You can't use up creativity. The more you use, the more you have.", author: "Maya Angelou", category: "Creativity", reel: "", favorite: true, createdAt: daysAgo(3) },
+  { id: "q-5", quote: "Small steps every day add up to big change.", author: "A reminder to myself", category: "Growth", reel: "", favorite: false, createdAt: daysAgo(5) },
+  { id: "q-6", quote: "Be where your feet are.", author: "A little reminder", category: "Mindset", reel: "", favorite: false, createdAt: daysAgo(9) }
+];
+
+let quotes = loadQuotes();
+let editingId = null;
+let favoritesOnly = false;
+let recentlyFirst = false;
+let toastTimer;
+
+function daysAgo(days) {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  return date.toISOString();
+}
+
+function loadQuotes() {
+  const saved = localStorage.getItem(storageKey);
+  if (saved === null) return starterQuotes;
+
+  const parsed = JSON.parse(saved);
+  if (!Array.isArray(parsed)) {
+    throw new Error("Saved quote collection has an invalid format.");
+  }
+  return parsed;
+}
+
+function saveQuotes() {
+  localStorage.setItem(storageKey, JSON.stringify(quotes));
+}
+
+function makeElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function formatDate(value) {
+  const date = new Date(value);
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+  if (date.toDateString() === today.toDateString()) return "Saved today";
+  if (date.toDateString() === yesterday.toDateString()) return "Saved yesterday";
+  return `Saved ${new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(date)}`;
+}
+
+function updateSummary() {
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  document.querySelector("#total-count").textContent = String(quotes.length).padStart(2, "0");
+  document.querySelector("#nav-count").textContent = String(quotes.length).padStart(2, "0");
+  document.querySelector("#favorite-count").textContent = String(quotes.filter((quote) => quote.favorite).length).padStart(2, "0");
+  document.querySelector("#week-count").textContent = String(quotes.filter((quote) => new Date(quote.createdAt).getTime() >= weekAgo).length).padStart(2, "0");
+}
+
+function createQuoteCard(quote) {
+  const card = makeElement("article", "quote-card");
+  const top = makeElement("div", "quote-card-top");
+  const category = makeElement("span", `category-pill ${quote.category.toLowerCase()}`, quote.category);
+  const favorite = makeElement("button", `favorite-button${quote.favorite ? " is-favorite" : ""}`, quote.favorite ? "♥" : "♡");
+  favorite.type = "button";
+  favorite.setAttribute("aria-label", quote.favorite ? "Remove from favorites" : "Add to favorites");
+  favorite.setAttribute("aria-pressed", String(quote.favorite));
+  favorite.addEventListener("click", () => {
+    quote.favorite = !quote.favorite;
+    saveQuotes();
+    render();
+  });
+  top.append(category, favorite);
+
+  const mark = makeElement("div", "quote-mark", "“");
+  const text = makeElement("p", "quote-text", quote.quote);
+  const author = makeElement("p", "quote-author", quote.author ? `— ${quote.author}` : "— A saved thought");
+  const bottom = makeElement("div", "quote-card-bottom");
+  const date = makeElement("span", "quote-date", formatDate(quote.createdAt));
+  const actions = makeElement("div", "card-actions");
+  const copy = makeElement("button", "card-action");
+  copy.type = "button";
+  copy.setAttribute("aria-label", "Copy quote");
+  copy.append(makeElement("span", "action-icon", "▢"), document.createTextNode("Copy"));
+  copy.addEventListener("click", () => copyQuote(quote.quote));
+
+  const edit = makeElement("button", "card-action");
+  edit.type = "button";
+  edit.setAttribute("aria-label", "Edit quote");
+  edit.append(makeElement("span", "action-icon", "✎"), document.createTextNode("Edit"));
+  edit.addEventListener("click", () => openDialog(quote));
+  actions.append(copy, edit);
+  bottom.append(date, actions);
+  card.append(top, mark, text, author, bottom);
+
+  if (quote.reel) {
+    const source = makeElement("a", "quote-source", "View Reel ↗");
+    source.href = quote.reel;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    author.append(document.createTextNode(" · "), source);
+  }
+  return card;
+}
+
+function render() {
+  const search = searchInput.value.trim().toLocaleLowerCase();
+  const category = categoryFilter.value;
+  let visibleQuotes = quotes.filter((quote) => {
+    const matchesText = `${quote.quote} ${quote.author} ${quote.category}`.toLocaleLowerCase().includes(search);
+    return matchesText && (category === "All" || quote.category === category) && (!favoritesOnly || quote.favorite);
+  });
+  if (recentlyFirst) {
+    visibleQuotes = visibleQuotes.slice().sort((first, second) => new Date(second.createdAt) - new Date(first.createdAt));
+  }
+  quoteGrid.replaceChildren(...visibleQuotes.map(createQuoteCard));
+  emptyState.hidden = visibleQuotes.length > 0;
+  quoteGrid.hidden = visibleQuotes.length === 0;
+  updateSummary();
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("is-visible");
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 2600);
+}
+
+async function copyQuote(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const temporaryInput = document.createElement("textarea");
+      temporaryInput.value = text;
+      temporaryInput.setAttribute("readonly", "");
+      temporaryInput.style.position = "fixed";
+      temporaryInput.style.opacity = "0";
+      document.body.append(temporaryInput);
+      temporaryInput.select();
+      const copied = document.execCommand("copy");
+      temporaryInput.remove();
+      if (!copied) throw new Error("The browser could not copy the quote.");
+    }
+    showToast("Quote copied to your clipboard ♡");
+  } catch (error) {
+    console.error("Could not copy quote:", error);
+    showToast("Could not copy. Please try again.");
+  }
+}
+
+function openDialog(quote) {
+  editingId = quote ? quote.id : null;
+  document.querySelector("#dialog-title").textContent = quote ? "Edit your quote" : "Add a quote";
+  quoteForm.elements.quote.value = quote ? quote.quote : "";
+  quoteForm.elements.category.value = quote ? quote.category : "Mindset";
+  quoteForm.elements.author.value = quote ? quote.author : "";
+  quoteForm.elements.reel.value = quote ? quote.reel : "";
+  quoteDialog.showModal();
+  quoteForm.elements.quote.focus();
+}
+
+function closeDialog() {
+  quoteDialog.close();
+  quoteForm.reset();
+  editingId = null;
+}
+
+document.querySelector("#add-quote").addEventListener("click", () => openDialog(null));
+document.querySelector("#close-dialog").addEventListener("click", closeDialog);
+document.querySelector("#cancel-dialog").addEventListener("click", closeDialog);
+quoteDialog.addEventListener("click", (event) => {
+  if (event.target === quoteDialog) closeDialog();
+});
+quoteForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const formData = new FormData(quoteForm);
+  const values = {
+    quote: String(formData.get("quote")).trim(),
+    category: String(formData.get("category")),
+    author: String(formData.get("author")).trim(),
+    reel: String(formData.get("reel")).trim()
+  };
+  if (!values.quote) return;
+
+  if (editingId) {
+    quotes = quotes.map((quote) => quote.id === editingId ? { ...quote, ...values } : quote);
+    showToast("Your quote has been updated ♡");
+  } else {
+    quotes.unshift({ id: crypto.randomUUID(), ...values, favorite: false, createdAt: new Date().toISOString() });
+    showToast("A new quote has been saved ♡");
+  }
+  saveQuotes();
+  closeDialog();
+  render();
+});
+searchInput.addEventListener("input", render);
+categoryFilter.addEventListener("change", render);
+document.querySelector('[href="#favorites"]').addEventListener("click", (event) => {
+  event.preventDefault();
+  favoritesOnly = !favoritesOnly;
+  recentlyFirst = false;
+  document.querySelector('[href="#favorites"]').classList.toggle("active", favoritesOnly);
+  document.querySelector('[href="#collection"]').classList.toggle("active", !favoritesOnly);
+  render();
+});
+document.querySelector('[href="#categories"]').addEventListener("click", (event) => {
+  event.preventDefault();
+  recentlyFirst = true;
+  favoritesOnly = false;
+  document.querySelector('[href="#categories"]').classList.add("active");
+  document.querySelector('[href="#favorites"]').classList.remove("active");
+  document.querySelector('[href="#collection"]').classList.remove("active");
+  render();
+});
+document.querySelector('[href="#collection"]').addEventListener("click", () => {
+  favoritesOnly = false;
+  recentlyFirst = false;
+  document.querySelector('[href="#favorites"]').classList.remove("active");
+  document.querySelector('[href="#categories"]').classList.remove("active");
+  document.querySelector('[href="#collection"]').classList.add("active");
+  render();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+    event.preventDefault();
+    searchInput.focus();
+  }
+});
+
+render();
