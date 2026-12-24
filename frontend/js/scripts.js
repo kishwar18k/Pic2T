@@ -6,6 +6,11 @@ const categoryFilter = document.querySelector("#category-filter");
 const quoteDialog = document.querySelector("#quote-dialog");
 const quoteForm = document.querySelector("#quote-form");
 const toast = document.querySelector("#toast");
+const uploadButton = document.querySelector("#upload-quote");
+const uploadInput = document.querySelector("#upload-input");
+const appShell = document.querySelector(".app-shell");
+const sidebar = document.querySelector(".sidebar");
+const sidebarToggle = document.querySelector("#sidebar-toggle");
 
 const starterQuotes = [
   { id: "q-1", quote: "You do not have to see the whole staircase, just take the first step.", author: "Martin Luther King Jr.", category: "Mindset", reel: "", favorite: true, createdAt: daysAgo(0) },
@@ -41,6 +46,80 @@ function loadQuotes() {
 
 function saveQuotes() {
   localStorage.setItem(storageKey, JSON.stringify(quotes));
+}
+
+function createImportedQuote(rawQuote) {
+  const source = rawQuote && typeof rawQuote === "object" ? rawQuote : { quote: rawQuote };
+  const quote = String(source.quote ?? source.text ?? source.content ?? "").trim();
+  if (!quote) return null;
+
+  const category = ["Mindset", "Growth", "Creativity", "Life"].includes(source.category)
+    ? source.category
+    : "Mindset";
+
+  return {
+    id: crypto.randomUUID(),
+    quote,
+    category,
+    author: String(source.author ?? source.source ?? "").trim(),
+    reel: String(source.reel ?? source.url ?? "").trim(),
+    favorite: false,
+    createdAt: new Date().toISOString()
+  };
+}
+
+function parseCsvLine(line) {
+  const values = [];
+  let value = "";
+  let quoted = false;
+
+  for (let index = 0; index < line.length; index += 1) {
+    const character = line[index];
+    if (character === '"') {
+      if (quoted && line[index + 1] === '"') {
+        value += '"';
+        index += 1;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (character === "," && !quoted) {
+      values.push(value.trim());
+      value = "";
+    } else {
+      value += character;
+    }
+  }
+  values.push(value.trim());
+  return values;
+}
+
+function parseCsvQuotes(text) {
+  const rows = text.split(/\r?\n/).map(parseCsvLine).filter((row) => row.some(Boolean));
+  if (rows.length === 0) return [];
+
+  const headers = rows[0].map((header) => header.toLocaleLowerCase());
+  const hasHeader = headers.some((header) => ["quote", "text", "content", "author", "source", "category", "reel", "url"].includes(header));
+  const dataRows = hasHeader ? rows.slice(1) : rows;
+
+  return dataRows.map((row) => {
+    if (!hasHeader) {
+      return { quote: row[0], author: row[1], category: row[2], reel: row[3] };
+    }
+    return Object.fromEntries(headers.map((header, index) => [header, row[index] ?? ""]));
+  });
+}
+
+function parseUploadedQuotes(text, fileName) {
+  const extension = fileName.split(".").pop().toLocaleLowerCase();
+  if (extension === "json") {
+    const parsed = JSON.parse(text);
+    const values = Array.isArray(parsed) ? parsed : Array.isArray(parsed.quotes) ? parsed.quotes : [parsed];
+    return values.map(createImportedQuote).filter(Boolean);
+  }
+  if (extension === "csv") {
+    return parseCsvQuotes(text).map(createImportedQuote).filter(Boolean);
+  }
+  return text.split(/\r?\n/).map((line) => createImportedQuote(line)).filter(Boolean);
 }
 
 function makeElement(tag, className, text) {
@@ -178,6 +257,35 @@ function closeDialog() {
 }
 
 document.querySelector("#add-quote").addEventListener("click", () => openDialog(null));
+sidebarToggle.addEventListener("click", () => {
+  const collapsed = appShell.classList.toggle("sidebar-collapsed");
+  sidebar.classList.toggle("is-collapsed", collapsed);
+  sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+  sidebarToggle.setAttribute("aria-label", collapsed ? "Open sidebar" : "Collapse sidebar");
+});
+uploadButton.addEventListener("click", () => uploadInput.click());
+uploadInput.addEventListener("change", async () => {
+  const [file] = uploadInput.files;
+  if (!file) return;
+
+  try {
+    const text = await file.text();
+    const importedQuotes = parseUploadedQuotes(text, file.name);
+    if (importedQuotes.length === 0) {
+      showToast("No quotes found in that file.");
+      return;
+    }
+    quotes.push(...importedQuotes);
+    saveQuotes();
+    render();
+    showToast(`${importedQuotes.length} quote${importedQuotes.length === 1 ? "" : "s"} uploaded.`);
+  } catch (error) {
+    console.error("Could not upload quotes:", error);
+    showToast("Could not upload that file. Check its format.");
+  } finally {
+    uploadInput.value = "";
+  }
+});
 document.querySelector("#close-dialog").addEventListener("click", closeDialog);
 document.querySelector("#cancel-dialog").addEventListener("click", closeDialog);
 quoteDialog.addEventListener("click", (event) => {

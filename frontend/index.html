@@ -4,22 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fff7fa" />
-    <title>ReelQuote — Your collection</title>
+    <title>Pic2T — Your collection</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/style.css" />
     <script src="js/scripts.js" defer></script>
   </head>
   <body>
     <div class="app-shell">
-      <aside class="sidebar" aria-label="Main navigation">
-        <a class="brand" href="#" aria-label="ReelQuote home">
-          <span class="brand-mark" aria-hidden="true">r.</span>
-          <span>reelquote</span>
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#" aria-label="Pic2T home">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span class="brand-text">Pic2T</span>
         </a>
 
         <div class="nav-label">MENU</div>
@@ -53,7 +50,10 @@
 
       <main class="main-content" id="collection">
         <header class="topbar">
-          <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong>My collection</strong></div>
+          <div class="topbar-left">
+            <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true">☰</button>
+            <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong>My collection</strong></div>
+          </div>
           <div class="topbar-actions">
             <span class="today-label"><span class="online-dot"></span> Your space is up to date</span>
             <button class="icon-button notification-button" type="button" aria-label="Notifications">♧<span></span></button>
@@ -66,7 +66,11 @@
             <h1>A little collection<br class="mobile-break" /> of <em>big ideas.</em></h1>
             <p class="page-description">All the words worth keeping, gathered in one lovely place.</p>
           </div>
-          <button class="add-button" id="add-quote" type="button"><span aria-hidden="true">+</span> Add a quote</button>
+          <div class="page-heading-actions">
+            <button class="add-button" id="add-quote" type="button"><span aria-hidden="true">+</span> Add a quote</button>
+            <button class="upload-button" id="upload-quote" type="button">Upload</button>
+            <input id="upload-input" type="file" accept=".json,.txt,.csv" hidden />
+          </div>
         </section>
 
         <section class="summary-row" aria-label="Collection summary">
