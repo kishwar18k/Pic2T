@@ -1,5 +1,5 @@
 from fastapi import FastAPI, Request
-from routes.quotes_routes import router as quotes_routes
+from routes.quote import router as quotes_routes
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 
@@ -22,4 +22,8 @@ async def root(request: Request):
         request=request,
         name="index.html",
     )
+
+@app.get("/health")
+async def health():
+    return {"status": "running"}
 

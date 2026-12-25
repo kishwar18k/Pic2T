@@ -1,4 +1,3 @@
-const storageKey = "reelquote.collection.v1";
 const quoteGrid = document.querySelector("#quote-grid");
 const emptyState = document.querySelector("#empty-state");
 const searchInput = document.querySelector("#search-input");
@@ -12,40 +11,43 @@ const appShell = document.querySelector(".app-shell");
 const sidebar = document.querySelector(".sidebar");
 const sidebarToggle = document.querySelector("#sidebar-toggle");
 
-const starterQuotes = [
-  { id: "q-1", quote: "You do not have to see the whole staircase, just take the first step.", author: "Martin Luther King Jr.", category: "Mindset", reel: "", favorite: true, createdAt: daysAgo(0) },
-  { id: "q-2", quote: "The secret of getting ahead is getting started.", author: "Mark Twain", category: "Growth", reel: "", favorite: true, createdAt: daysAgo(1) },
-  { id: "q-3", quote: "Almost everything will work again if you unplug it for a few minutes, including you.", author: "Anne Lamott", category: "Life", reel: "", favorite: false, createdAt: daysAgo(2) },
-  { id: "q-4", quote: "You can't use up creativity. The more you use, the more you have.", author: "Maya Angelou", category: "Creativity", reel: "", favorite: true, createdAt: daysAgo(3) },
-  { id: "q-5", quote: "Small steps every day add up to big change.", author: "A reminder to myself", category: "Growth", reel: "", favorite: false, createdAt: daysAgo(5) },
-  { id: "q-6", quote: "Be where your feet are.", author: "A little reminder", category: "Mindset", reel: "", favorite: false, createdAt: daysAgo(9) }
-];
-
-let quotes = loadQuotes();
+let quotes = [];
 let editingId = null;
 let favoritesOnly = false;
 let recentlyFirst = false;
 let toastTimer;
 
-function daysAgo(days) {
-  const date = new Date();
-  date.setDate(date.getDate() - days);
-  return date.toISOString();
-}
-
-function loadQuotes() {
-  const saved = localStorage.getItem(storageKey);
-  if (saved === null) return starterQuotes;
-
-  const parsed = JSON.parse(saved);
-  if (!Array.isArray(parsed)) {
-    throw new Error("Saved quote collection has an invalid format.");
+function normalizeApiQuote(quote) {
+  if (!quote || typeof quote !== "object" || typeof quote.quote !== "string") {
+    throw new Error("The server returned a quote with an invalid format.");
   }
-  return parsed;
+
+  const createdAt = quote.created_at ? new Date(quote.created_at) : new Date();
+  return {
+    id: String(quote.id),
+    quote: quote.quote,
+    category: String(quote.category || "Mindset"),
+    author: String(quote.source || ""),
+    reel: String(quote.reel_link || ""),
+    favorite: false,
+    createdAt: Number.isNaN(createdAt.getTime()) ? new Date().toISOString() : createdAt.toISOString()
+  };
 }
 
-function saveQuotes() {
-  localStorage.setItem(storageKey, JSON.stringify(quotes));
+async function fetchQuotes() {
+  const response = await fetch("/api/v1/quotes/get-quotes");
+  const responseBody = await response.json();
+
+  if (!response.ok) {
+    const detail = responseBody && responseBody.detail;
+    throw new Error(typeof detail === "string" ? detail : `Request failed (${response.status}).`);
+  }
+  if (!responseBody || responseBody.success !== true || !Array.isArray(responseBody.quotes)) {
+    throw new Error("The server returned an unexpected quotes response.");
+  }
+
+  quotes = responseBody.quotes.map(normalizeApiQuote);
+  render();
 }
 
 function createImportedQuote(rawQuote) {
@@ -157,7 +159,6 @@ function createQuoteCard(quote) {
   favorite.setAttribute("aria-pressed", String(quote.favorite));
   favorite.addEventListener("click", () => {
     quote.favorite = !quote.favorite;
-    saveQuotes();
     render();
   });
   top.append(category, favorite);
@@ -242,10 +243,11 @@ async function copyQuote(text) {
 function openDialog(quote) {
   editingId = quote ? quote.id : null;
   document.querySelector("#dialog-title").textContent = quote ? "Edit your quote" : "Add a quote";
+  quoteForm.querySelector('[type="submit"]').firstChild.textContent = quote ? "Save changes " : "Save quote ";
   quoteForm.elements.quote.value = quote ? quote.quote : "";
   quoteForm.elements.category.value = quote ? quote.category : "Mindset";
-  quoteForm.elements.author.value = quote ? quote.author : "";
-  quoteForm.elements.reel.value = quote ? quote.reel : "";
+  quoteForm.elements.source.value = quote ? quote.author : "";
+  quoteForm.elements.reel_link.value = quote ? quote.reel : "";
   quoteDialog.showModal();
   quoteForm.elements.quote.focus();
 }
@@ -276,7 +278,6 @@ uploadInput.addEventListener("change", async () => {
       return;
     }
     quotes.push(...importedQuotes);
-    saveQuotes();
     render();
     showToast(`${importedQuotes.length} quote${importedQuotes.length === 1 ? "" : "s"} uploaded.`);
   } catch (error) {
@@ -291,27 +292,75 @@ document.querySelector("#cancel-dialog").addEventListener("click", closeDialog);
 quoteDialog.addEventListener("click", (event) => {
   if (event.target === quoteDialog) closeDialog();
 });
-quoteForm.addEventListener("submit", (event) => {
+quoteForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const formData = new FormData(quoteForm);
   const values = {
     quote: String(formData.get("quote")).trim(),
     category: String(formData.get("category")),
-    author: String(formData.get("author")).trim(),
-    reel: String(formData.get("reel")).trim()
+    author: String(formData.get("source")).trim(),
+    reel: String(formData.get("reel_link")).trim()
   };
   if (!values.quote) return;
 
   if (editingId) {
     quotes = quotes.map((quote) => quote.id === editingId ? { ...quote, ...values } : quote);
     showToast("Your quote has been updated ♡");
-  } else {
-    quotes.unshift({ id: crypto.randomUUID(), ...values, favorite: false, createdAt: new Date().toISOString() });
-    showToast("A new quote has been saved ♡");
+    closeDialog();
+    render();
+    return;
   }
-  saveQuotes();
+
+  const submitButton = quoteForm.querySelector('[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    const response = await fetch("/api/v1/quotes/add-quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        quote: values.quote,
+        category: values.category,
+        source: values.author || null,
+        reel_link: values.reel || null
+      })
+    });
+
+    const responseText = await response.text();
+    let responseBody = null;
+    try {
+      responseBody = responseText ? JSON.parse(responseText) : null;
+    } catch {
+      if (response.ok) throw new Error("The server returned an invalid response.");
+    }
+
+    if (!response.ok) {
+      const detail = responseBody && responseBody.detail;
+      const message = Array.isArray(detail)
+        ? detail.map((issue) => issue.msg).join("; ")
+        : typeof detail === "string"
+          ? detail
+          : responseBody && responseBody.message;
+      throw new Error(message || `Request failed (${response.status}).`);
+    }
+    if (!responseBody || responseBody.success !== true) {
+      throw new Error("The server returned an unexpected response.");
+    }
+  } catch (error) {
+    console.error("Could not save quote:", error);
+    showToast(`Could not save quote: ${error.message}`);
+    return;
+  } finally {
+    submitButton.disabled = false;
+  }
+
   closeDialog();
-  render();
+  try {
+    await fetchQuotes();
+    showToast("A new quote has been saved ♡");
+  } catch (error) {
+    console.error("Quote was saved, but the collection could not be refreshed:", error);
+    showToast("Quote saved, but could not refresh the collection.");
+  }
 });
 searchInput.addEventListener("input", render);
 categoryFilter.addEventListener("change", render);
@@ -347,4 +396,8 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-render();
+fetchQuotes().catch((error) => {
+  console.error("Could not load quotes:", error);
+  render();
+  showToast(`Could not load quotes: ${error.message}`);
+});

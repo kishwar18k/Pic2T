@@ -139,10 +139,10 @@
           <button class="dialog-close" id="close-dialog" type="button" aria-label="Close dialog">×</button>
         </div>
         <label class="field-label" for="quote-text">The quote</label>
-        <textarea id="quote-text" name="quote" rows="5" required maxlength="500"></textarea>
+        <textarea id="quote-text" name="quote" rows="5" required maxlength="2000"></textarea>
         <div class="field-row">
           <label class="field-label" for="quote-category">Category
-            <select id="quote-category" name="category">
+            <select id="quote-category" name="category" required>
               <option>Mindset</option>
               <option>Growth</option>
               <option>Creativity</option>
@@ -150,15 +150,15 @@
             </select>
           </label>
           <label class="field-label" for="quote-author">By / source
-            <input id="quote-author" name="author" type="text" maxlength="80" />
+            <input id="quote-author" name="source" type="text" maxlength="80" />
           </label>
         </div>
         <label class="field-label" for="quote-reel">Reel link <span class="optional-label">optional</span>
-          <input id="quote-reel" name="reel" type="url" placeholder="https://instagram.com/reel/..." />
+          <input id="quote-reel" name="reel_link" type="url" placeholder="https://instagram.com/reel/..." />
         </label>
         <div class="dialog-actions">
           <button class="cancel-button" id="cancel-dialog" type="button">Cancel</button>
-          <button class="save-button" type="submit">Save changes <span aria-hidden="true">↗</span></button>
+          <button class="save-button" type="submit">Save quote <span aria-hidden="true">↗</span></button>
         </div>
       </form>
     </dialog>
