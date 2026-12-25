@@ -79,3 +79,47 @@ async def get_quotes():
             status_code=500,
             detail=f"Unable to fetch quotes {e}"
         )
+
+# 
+@router.put("/edit-quote/{quote_id}")
+async def edit_quote(quote_id: str, quote_data: QuoteCreate):
+
+    try:
+        # valid mongodb object id
+        if not ObjectId.is_valid(quote_id):
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid quote ID"
+            )
+
+        updated_data = quote_data.model_dump()
+
+        updated_data["updated_at"] = datetime.now(timezone.utc)
+
+        result = await quotes_collection.update_one(
+            {"_id": ObjectId(quote_id)},
+            {"$set": updated_data}
+        )
+
+        # check whether quote exist 
+        if result.matched_count == 0:
+            raise HTTPException(
+                status_code=404,
+                detail="Quote not found"
+            )
+
+        return{
+            "success": True,
+            "message": "Quote update successfully"
+        }
+
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unable to update quote: {str(e)}"
+        )
+    
+    

@@ -50,6 +50,29 @@ async function fetchQuotes() {
   render();
 }
 
+async function readApiResponse(response) {
+  const responseText = await response.text();
+  let responseBody = null;
+  try {
+    responseBody = responseText ? JSON.parse(responseText) : null;
+  } catch {
+    if (response.ok) throw new Error("The server returned an invalid response.");
+  }
+
+  if (!response.ok) {
+    const detail = responseBody && responseBody.detail;
+    const message = Array.isArray(detail)
+      ? detail.map((issue) => issue.msg).join("; ")
+      : typeof detail === "string"
+        ? detail
+        : responseBody && responseBody.message;
+    throw new Error(message || `Request failed (${response.status}).`);
+  }
+  if (!responseBody || responseBody.success !== true) {
+    throw new Error("The server returned an unexpected response.");
+  }
+}
+
 function createImportedQuote(rawQuote) {
   const source = rawQuote && typeof rawQuote === "object" ? rawQuote : { quote: rawQuote };
   const quote = String(source.quote ?? source.text ?? source.content ?? "").trim();
@@ -304,10 +327,30 @@ quoteForm.addEventListener("submit", async (event) => {
   if (!values.quote) return;
 
   if (editingId) {
-    quotes = quotes.map((quote) => quote.id === editingId ? { ...quote, ...values } : quote);
-    showToast("Your quote has been updated ♡");
-    closeDialog();
-    render();
+    const submitButton = quoteForm.querySelector('[type="submit"]');
+    submitButton.disabled = true;
+    try {
+      const response = await fetch(`/api/v1/quotes/edit-quote/${encodeURIComponent(editingId)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          quote: values.quote,
+          category: values.category,
+          source: values.author || null,
+          reel_link: values.reel || null
+        })
+      });
+      await readApiResponse(response);
+      quotes = quotes.map((quote) => quote.id === editingId ? { ...quote, ...values } : quote);
+      closeDialog();
+      render();
+      showToast("Your quote has been updated ♡");
+    } catch (error) {
+      console.error("Could not update quote:", error);
+      showToast(`Could not update quote: ${error.message}`);
+    } finally {
+      submitButton.disabled = false;
+    }
     return;
   }
 
@@ -325,26 +368,7 @@ quoteForm.addEventListener("submit", async (event) => {
       })
     });
 
-    const responseText = await response.text();
-    let responseBody = null;
-    try {
-      responseBody = responseText ? JSON.parse(responseText) : null;
-    } catch {
-      if (response.ok) throw new Error("The server returned an invalid response.");
-    }
-
-    if (!response.ok) {
-      const detail = responseBody && responseBody.detail;
-      const message = Array.isArray(detail)
-        ? detail.map((issue) => issue.msg).join("; ")
-        : typeof detail === "string"
-          ? detail
-          : responseBody && responseBody.message;
-      throw new Error(message || `Request failed (${response.status}).`);
-    }
-    if (!responseBody || responseBody.success !== true) {
-      throw new Error("The server returned an unexpected response.");
-    }
+    await readApiResponse(response);
   } catch (error) {
     console.error("Could not save quote:", error);
     showToast(`Could not save quote: ${error.message}`);
