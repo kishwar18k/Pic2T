@@ -42,7 +42,7 @@ a { color: inherit; text-decoration: none; }
   inset: 0 auto 0 0;
   display: flex;
   flex-direction: column;
-  padding: 30px 18px 18px;
+  padding: 40px 18px 18px;
   background: #fff;
   border-right: 1px solid #f4edf0;
   z-index: 2;
@@ -64,14 +64,7 @@ a { color: inherit; text-decoration: none; }
 .storage-card p { margin: 10px 0 5px; color: #59434f; font-size: 13px; font-weight: 700; }
 .storage-card > span:not(.storage-icon) { display: block; max-width: 145px; color: #a38e99; font-size: 11px; line-height: 1.6; }
 .storage-decoration { position: absolute; right: 12px; bottom: -16px; color: #f7d8e4; font-size: 68px; transform: rotate(-15deg); }
-.profile-button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 5px 5px; border: 0; border-top: 1px solid #f4edf0; background: transparent; text-align: left; }
-.avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #f3d9e3; color: #9c526f; font-family: "Roboto", sans-serif; font-weight: 700; }
-.profile-copy { display: grid; gap: 3px; }
-.profile-copy strong { font-size: 11px; }
-.profile-copy small { color: #a3979d; font-size: 10px; }
-.profile-more { margin-left: auto; color: #988992; font-size: 22px; letter-spacing: 1px; }
-
-.main-content { max-width: 1600px; min-height: 100vh; margin-left: 246px; padding: 0 54px 25px; }
+.main-content { max-width: 1600px; min-height: 100vh; margin-left: 246px; padding: 24px 54px 25px; }
 .app-shell.sidebar-collapsed .sidebar { transform: translateX(-100%); opacity: 0; pointer-events: none; }
 .app-shell.sidebar-collapsed .main-content { max-width: none; margin-left: 0; }
 .topbar { height: 75px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f1e9ed; }
@@ -222,7 +215,7 @@ textarea:active {
   .app-shell.sidebar-collapsed .sidebar { max-height: 0; padding-top: 0; padding-bottom: 0; transform: translateY(-100%); }
   .brand { padding: 0; }
   .nav-label, .main-nav, .sidebar-bottom { display: none; }
-  .main-content { margin-left: 0; padding: 0 20px 24px; }
+  .main-content { margin-left: 0; padding: 16px 20px 24px; }
   .topbar { height: 55px; }
   .today-label { display: none; }
   .page-heading { align-items: flex-start; padding-top: 32px; }
