@@ -10,12 +10,17 @@ const uploadInput = document.querySelector("#upload-input");
 const appShell = document.querySelector(".app-shell");
 const sidebar = document.querySelector(".sidebar");
 const sidebarToggle = document.querySelector("#sidebar-toggle");
+const pageLoader = document.querySelector("#page-loader");
 
 let quotes = [];
 let editingId = null;
 let favoritesOnly = false;
 let recentlyFirst = false;
 let toastTimer;
+
+window.setTimeout(() => {
+  pageLoader.classList.add("is-hidden");
+}, 3000);
 
 function normalizeApiQuote(quote) {
   if (!quote || typeof quote !== "object" || typeof quote.quote !== "string") {
