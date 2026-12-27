@@ -178,6 +178,7 @@ function updateSummary() {
 }
 
 function createQuoteCard(quote) {
+  // change
   const card = makeElement("article", "quote-card");
   const top = makeElement("div", "quote-card-top");
   const category = makeElement("span", `category-pill ${quote.category.toLowerCase()}`, quote.category);
