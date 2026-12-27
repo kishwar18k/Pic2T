@@ -27,3 +27,4 @@ class QuoteCreate(BaseModel):
 
         value = str(value).strip()
         return value if value else None
+    

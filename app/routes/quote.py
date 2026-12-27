@@ -11,7 +11,7 @@ router = APIRouter(
 )
 
 
-#   
+#  add quote endpoint 
 @router.post("/add-quote", status_code=status.HTTP_201_CREATED)
 async def create_quote(quote_data: QuoteCreate):
 
@@ -42,7 +42,7 @@ async def create_quote(quote_data: QuoteCreate):
             detail=f"Failed to save quote: {str(e)}"
         )
 
-# 
+# get all quote list endpoint
 @router.get("/get-quotes")
 async def get_quotes():
 
@@ -80,7 +80,7 @@ async def get_quotes():
             detail=f"Unable to fetch quotes {e}"
         )
 
-# 
+# edit quote endpoint
 @router.put("/edit-quote/{quote_id}")
 async def edit_quote(quote_id: str, quote_data: QuoteCreate):
 
