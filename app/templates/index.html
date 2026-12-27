@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fff7fa" />
     <title>Pic2T</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='/favicon.svg') }}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -64,7 +65,9 @@
         <section class="page-heading">
           <div>
             <p class="eyebrow"><span class="eyebrow-line"></span> YOUR PERSONAL LIBRARY</p>
-            <h1>A little collection<br class="mobile-break" /> of <em>big ideas.</em></h1>
+            <h1 id="typing-heading" aria-label="A little collection of big ideas.">
+              <span id="typing-prefix">A little collection</span><br class="mobile-break" /><span id="typing-middle"> of </span><em id="typing-em">big ideas.</em><span class="typing-cursor" id="typing-cursor" aria-hidden="true"></span>
+            </h1>
             <p class="page-description">All the words worth keeping, gathered in one lovely place.</p>
           </div>
           <div class="page-heading-actions">
@@ -104,12 +107,12 @@
             <div class="collection-tools">
               <label class="search-box">
                 <span aria-hidden="true">⌕</span>
-                <input id="search-input" type="search" placeholder="Search your collection..." aria-label="Search your collection" />
+                <input id="search-input" type="search" placeholder="Search your collection..." aria-label="Search your collection" style="height: 30px;"/>
                 <kbd>/</kbd>
               </label>
               <label class="select-wrap">
                 <span class="sr-only">Filter by category</span>
-                <select id="category-filter">
+                <select id="category-filter" style="height:50px;">
                   <option value="All">All categories</option>
                   <option value="Mindset">Mindset</option>
                   <option value="Growth">Growth</option>

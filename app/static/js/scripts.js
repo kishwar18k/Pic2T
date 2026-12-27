@@ -11,6 +11,11 @@ const appShell = document.querySelector(".app-shell");
 const sidebar = document.querySelector(".sidebar");
 const sidebarToggle = document.querySelector("#sidebar-toggle");
 const pageLoader = document.querySelector("#page-loader");
+const typingHeading = document.querySelector("#typing-heading");
+const typingPrefix = document.querySelector("#typing-prefix");
+const typingMiddle = document.querySelector("#typing-middle");
+const typingEm = document.querySelector("#typing-em");
+const typingCursor = document.querySelector("#typing-cursor");
 
 let quotes = [];
 let editingId = null;
@@ -21,6 +26,80 @@ let toastTimer;
 window.setTimeout(() => {
   pageLoader.classList.add("is-hidden");
 }, 3000);
+
+function startTypingHeading() {
+  if (!typingHeading || !typingPrefix || !typingMiddle || !typingEm || !typingCursor) return;
+
+  const phrases = [
+    { prefix: "A little collection", middle: " of ", emphasis: "big ideas." },
+    { prefix: "A quiet corner", middle: " for ", emphasis: "bright thoughts." },
+    { prefix: "Every word", middle: " holds ", emphasis: "a little magic." },
+    { prefix: "Keep the thoughts", middle: " that ", emphasis: "inspire you." }
+  ];
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (reduceMotion) {
+    typingCursor.hidden = true;
+    return;
+  }
+
+  typingPrefix.textContent = "";
+  typingMiddle.textContent = "";
+  typingEm.textContent = "";
+  typingHeading.classList.add("is-typing");
+
+  let phraseIndex = 0;
+  let characterIndex = 0;
+
+  const renderPhrase = (phrase, count) => {
+    const prefixLength = phrase.prefix.length;
+    const middleLength = phrase.middle.length;
+    const emphasisLength = phrase.emphasis.length;
+
+    typingPrefix.textContent = phrase.prefix.slice(0, Math.min(count, prefixLength));
+    typingMiddle.textContent = count > prefixLength
+      ? phrase.middle.slice(0, Math.min(count - prefixLength, middleLength))
+      : "";
+    typingEm.textContent = count > prefixLength + middleLength
+      ? phrase.emphasis.slice(0, Math.min(count - prefixLength - middleLength, emphasisLength))
+      : "";
+  };
+
+  const showNextPhrase = () => {
+    const phrase = phrases[phraseIndex];
+    const fullLength = phrase.prefix.length + phrase.middle.length + phrase.emphasis.length;
+    typingHeading.setAttribute("aria-label", `${phrase.prefix}${phrase.middle}${phrase.emphasis}`);
+
+    const typeNextCharacter = () => {
+      characterIndex += 1;
+      renderPhrase(phrase, characterIndex);
+
+      if (characterIndex < fullLength) {
+        window.setTimeout(typeNextCharacter, 55);
+      } else {
+        window.setTimeout(eraseCurrentPhrase, 1600);
+      }
+    };
+
+    const eraseCurrentPhrase = () => {
+      characterIndex -= 1;
+      renderPhrase(phrase, characterIndex);
+
+      if (characterIndex > 0) {
+        window.setTimeout(eraseCurrentPhrase, 35);
+      } else {
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+        window.setTimeout(showNextPhrase, 300);
+      }
+    };
+
+    window.setTimeout(typeNextCharacter, 55);
+  };
+
+  window.setTimeout(showNextPhrase, 500);
+}
+
+startTypingHeading();
 
 function normalizeApiQuote(quote) {
   if (!quote || typeof quote !== "object" || typeof quote.quote !== "string") {

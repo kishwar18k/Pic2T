@@ -128,6 +128,9 @@ a { color: inherit; text-decoration: none; }
 .eyebrow-line { width: 15px; height: 1px; background: #dfa2ba; }
 h1 { margin: 0; font-family: "Roboto", sans-serif; font-size: clamp(32px, 3.2vw, 43px); font-weight: 700; letter-spacing: -1.3px; line-height: 1.14; }
 h1 em { color: var(--pink); font-weight: 700; }
+.typing-cursor { display: inline-block; width: 2px; height: 0.85em; margin-left: 4px; background: var(--pink); vertical-align: -0.05em; animation: typing-blink .8s steps(2, start) infinite; }
+.typing-cursor[hidden] { display: none; }
+@keyframes typing-blink { 50% { opacity: 0; } }
 .mobile-break { display: none; }
 .page-description { margin: 12px 0 0; color: #9b8e96; font-size: 12px; }
 .add-button { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 4px; padding: 11px 16px; border: 0; border-radius: 9px; background: #df78a0; box-shadow: 0 6px 15px #e783aa35; color: white; font-size: 12px; font-weight: 700; transition: background .2s, transform .2s; }
