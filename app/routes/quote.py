@@ -121,39 +121,3 @@ async def edit_quote(quote_id: str, quote_data: QuoteCreate):
             status_code=500,
             detail=f"Unable to update quote: {str(e)}"
         )
-
-
-# delete quote endpoint
-@router.delete("/delete-quote/{quote_id}")
-async def delete_quote(quote_id: str):
-    try:
-        if not ObjectId.is_valid(quote_id):
-            raise HTTPException(
-                status_code=400,
-                detail="Invalid quote ID"
-            )
-
-        result = await quotes_collection.delete_one(
-            {"_id": ObjectId(quote_id)}
-        )
-
-        if result.deleted_count == 0:
-            raise HTTPException(
-                status_code=404,
-                detail="Quote not found"
-            )
-
-        return {
-            "success": True,
-            "message": "Quote deleted successfully"
-        }
-
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Unable to delete quote: {str(e)}"
-        )
-    
-    
