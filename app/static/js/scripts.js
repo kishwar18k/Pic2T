@@ -208,7 +208,13 @@ function createQuoteCard(quote) {
   edit.setAttribute("aria-label", "Edit quote");
   edit.append(makeElement("span", "action-icon", "✎"), document.createTextNode("Edit"));
   edit.addEventListener("click", () => openDialog(quote));
-  actions.append(copy, edit);
+
+  const remove = makeElement("button", "card-action");
+  remove.type = "button";
+  remove.setAttribute("aria-label", "Delete quote");
+  remove.append(makeElement("span", "action-icon", "×"), document.createTextNode("Delete"));
+  remove.addEventListener("click", () => deleteQuote(quote));
+  actions.append(copy, edit, remove);
   bottom.append(date, actions);
   card.append(top, mark, text, author, bottom);
 
@@ -266,6 +272,12 @@ async function copyQuote(text) {
     console.error("Could not copy quote:", error);
     showToast("Could not copy. Please try again.");
   }
+}
+
+function deleteQuote(quote) {
+  quotes = quotes.filter((item) => item.id !== quote.id);
+  render();
+  showToast("Your quote has been deleted.");
 }
 
 function openDialog(quote) {
