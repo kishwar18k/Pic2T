@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Request
 from routes.quote import router as quotes_routes
+from routes.image_upload import router as image_upload
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 
@@ -15,6 +16,7 @@ templates = Jinja2Templates(directory="templates")
 
 # add api routes
 app.include_router(quotes_routes)
+app.include_router(image_upload)
 
 @app.get("/")
 async def root(request: Request):

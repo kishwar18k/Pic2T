@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
 from datetime import datetime, timezone
 from bson import ObjectId
+from bson.errors import InvalidId
 
 from database import quotes_collection
 from schemas.quote_schema import QuoteCreate
@@ -121,3 +122,35 @@ async def edit_quote(quote_id: str, quote_data: QuoteCreate):
             status_code=500,
             detail=f"Unable to update quote: {str(e)}"
         )
+
+# delete quote endpoint
+@router.delete("/delete-quote/{quote_id}")
+async def delete_quote(quote_id: str):
+
+    try:
+
+        object_id = ObjectId(quote_id)
+
+    except InvalidId:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid quote ID"
+        )
+
+    # delete quote from MongoDB
+    result = await quotes_collection.delete_one({
+  "_id":object_id
+    })
+
+    #check wheather quote exists
+    if result.deleted_count == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="Quote not found"
+        )
+
+    return {
+        "success": True,
+        "message": "Quote deleted successfully"
+    }
+

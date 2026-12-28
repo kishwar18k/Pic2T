@@ -46,8 +46,8 @@ async def upload_images(
                 status_code=400,
                 detail="Unsupported image formate"
             )
+        
         image.verify()
-
 
     except (UnidentifiedImageError, OSError):
 
@@ -70,16 +70,37 @@ async def upload_images(
         )
 
     if not extracted_text:
-        raise   HTTPException(
+        raise HTTPException(
             status_code=422,
             detail="No readable text found"
         )
 
     # Preaper MongoDB document
-
     quote_data = {
-        "quote"
+        "quote": extracted_text,
+        "category":"none",
+        "source":"image upload",
+        "created_at":datetime.now(timezone.utc)
     }
+
+    # Save Quote
+    try:
+        result = await quotes_collection.insert_one(quote_data)
+
+
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to save quote"
+        )
+
+    # return response
+    return{
+        "success": True,
+        "message": "Quote extracted and saved successfully"
+    }
+
+
 
 
 
