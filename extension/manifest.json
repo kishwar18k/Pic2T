@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Pic2T - Instagram Quote Saver",
+  "version": "1.1.0",
+  "description": "Select Instagram quotes and save them using Pic2T.",
+
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+
+  "host_permissions": [
+    "http://127.0.0.1:8000/*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Pic2T"
+  }
+}
