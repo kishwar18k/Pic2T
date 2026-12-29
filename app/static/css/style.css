@@ -11,6 +11,22 @@
   font-family: "Roboto", sans-serif;
 }
 
+:root[data-theme="dark"],
+body[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f4edf1;
+  --muted: #c8bcc2;
+  --pink: #f09aba;
+  --pink-dark: #ffabd0;
+  --pink-soft: #35252e;
+  --line: #55424e;
+  --canvas: #171317;
+  --white: #241f23;
+  background: var(--canvas);
+  color: var(--ink);
+  transition: background-color .25s ease, color .25s ease;
+}
+
 * { box-sizing: border-box; }
 
 * {
@@ -121,6 +137,7 @@ a { color: inherit; text-decoration: none; }
 .online-dot { width: 7px; height: 7px; display: inline-block; margin-right: 6px; border-radius: 50%; background: #9ac9ac; }
 .icon-button { position: relative; width: 35px; height: 35px; border: 1px solid var(--line); border-radius: 11px; background: white; color: #8c7782; font-size: 18px; }
 .notification-button span { position: absolute; top: 8px; right: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--pink); }
+.theme-toggle { display: grid; place-items: center; padding: 0; }
 
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; padding: 41px 0 25px; }
 .page-heading-actions { display: flex; align-items: center; gap: 10px; }
@@ -167,6 +184,20 @@ h1 em { color: var(--pink); font-weight: 700; }
 .filter-menu[hidden] { display: none; }
 .filter-menu-option { width: 100%; padding: 8px 10px; border: 0 !important; border-radius: 6px; background: transparent; box-shadow: none !important; color: #776b72; font-size: 10px; text-align: left; }
 .filter-menu-option:hover, .filter-menu-option:focus-visible { background: #fff1f6; color: #c85c87; }
+
+.refresh-button {
+  height: 52px;
+  flex: 0 0 auto;
+  padding: 0 15px;
+  border: 2px solid #000;
+  background: #fff;
+  box-shadow: 3px 3px 0 #000;
+  color: #51454c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.refresh-button:hover { background: #fff1f6; }
 
 .quote-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .quote-card { min-height: 225px; display: flex; flex-direction: column; padding: 17px 17px 13px; border: 1px solid #f0e7eb; border-radius: 12px; background: white; box-shadow: 0 3px 12px #643f4d05; transition: border-color .2s, box-shadow .2s, transform .2s; }
@@ -254,6 +285,57 @@ textarea:active {
   font-weight: 700;
 }
 
+:root[data-theme="dark"] *,
+:root[data-theme="dark"] *::placeholder {
+  color: #f4edf1 !important;
+}
+
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .summary-card,
+:root[data-theme="dark"] .storage-card,
+:root[data-theme="dark"] .quote-card,
+:root[data-theme="dark"] .empty-state,
+:root[data-theme="dark"] .edit-dialog,
+:root[data-theme="dark"] .toast,
+:root[data-theme="dark"] .search-box,
+:root[data-theme="dark"] .filter-menu,
+:root[data-theme="dark"] .refresh-button {
+  background: #241f23;
+  border-color: #6b5661 !important;
+  box-shadow: 3px 3px 0 #080608 !important;
+}
+
+:root[data-theme="dark"] .main-content,
+:root[data-theme="dark"] .page-loader,
+:root[data-theme="dark"] .icon-button,
+:root[data-theme="dark"] .sidebar-toggle,
+:root[data-theme="dark"] .filter-menu-button,
+:root[data-theme="dark"] .favorite-button,
+:root[data-theme="dark"] .dialog-close,
+:root[data-theme="dark"] .cancel-button,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  background: #241f23;
+  border-color: #6b5661 !important;
+}
+
+:root[data-theme="dark"] .nav-item.active,
+:root[data-theme="dark"] .refresh-button:hover,
+:root[data-theme="dark"] .category-pill {
+  background: #3a2933;
+}
+
+:root[data-theme="dark"] .storage-card {
+  background: #35252e;
+}
+
+:root[data-theme="dark"] .loader-spinner {
+  border-color: #f4edf1;
+  border-top-color: transparent;
+}
+
 @media (min-width: 1500px) {
   .main-content { margin-right: auto; }
   .quote-card { min-height: 240px; padding: 20px; }
@@ -271,6 +353,7 @@ textarea:active {
   .app-shell.sidebar-collapsed .sidebar { max-height: 0; padding-top: 0; padding-bottom: 0; transform: translateY(-100%); }
   .brand { padding: 0; }
   .nav-label, .main-nav, .sidebar-bottom { display: none; }
+  .sidebar-toggle { display: none; }
   .main-content { margin-left: 0; padding: 24px 20px 24px; }
   .topbar { height: 55px; }
   .topbar { padding-right: 12px; padding-left: 12px; }
