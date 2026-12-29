@@ -10,6 +10,8 @@ const uploadInput = document.querySelector("#upload-input");
 const appShell = document.querySelector(".app-shell");
 const sidebar = document.querySelector(".sidebar");
 const sidebarToggle = document.querySelector("#sidebar-toggle");
+const themeToggle = document.querySelector("#theme-toggle");
+const refreshButton = document.querySelector("#refresh-button");
 const pageLoader = document.querySelector("#page-loader");
 const typingHeading = document.querySelector("#typing-heading");
 const typingPrefix = document.querySelector("#typing-prefix");
@@ -23,8 +25,41 @@ let favoritesOnly = false;
 let recentlyFirst = false;
 let toastTimer;
 
+function setTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.setAttribute("data-theme", theme);
+  document.body.setAttribute("data-theme", theme);
+
+  if (themeToggle) {
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    themeToggle.textContent = isDark ? "☀" : "☾";
+  }
+
+  try {
+    localStorage.setItem("pic2t-theme", theme);
+  } catch (error) {
+    console.warn("Could not save theme preference:", error);
+  }
+}
+
+let savedTheme = "light";
+try {
+  savedTheme = localStorage.getItem("pic2t-theme") === "dark" ? "dark" : "light";
+} catch (error) {
+  console.warn("Could not read theme preference:", error);
+}
+setTheme(savedTheme);
+
+if (themeToggle) {
+  themeToggle.addEventListener("click", () => {
+    const nextTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    setTheme(nextTheme);
+  });
+}
+
 window.setTimeout(() => {
-  pageLoader.classList.add("is-hidden");
+  if (pageLoader) pageLoader.classList.add("is-hidden");
 }, 3000);
 
 function startTypingHeading() {
@@ -257,7 +292,6 @@ function updateSummary() {
 }
 
 function createQuoteCard(quote) {
-  // change
   const card = makeElement("article", "quote-card");
   const top = makeElement("div", "quote-card-top");
   const category = makeElement("span", `category-pill ${quote.category.toLowerCase()}`, quote.category);
@@ -277,6 +311,7 @@ function createQuoteCard(quote) {
   const bottom = makeElement("div", "quote-card-bottom");
   const date = makeElement("span", "quote-date", formatDate(quote.createdAt));
   const actions = makeElement("div", "card-actions");
+
   const copy = makeElement("button", "card-action");
   copy.type = "button";
   copy.setAttribute("aria-label", "Copy quote");
@@ -391,39 +426,47 @@ function closeDialog() {
 }
 
 document.querySelector("#add-quote").addEventListener("click", () => openDialog(null));
-sidebarToggle.addEventListener("click", () => {
-  const collapsed = appShell.classList.toggle("sidebar-collapsed");
-  sidebar.classList.toggle("is-collapsed", collapsed);
-  sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
-  sidebarToggle.setAttribute("aria-label", collapsed ? "Open sidebar" : "Collapse sidebar");
-});
-uploadButton.addEventListener("click", () => uploadInput.click());
-uploadInput.addEventListener("change", async () => {
-  const [file] = uploadInput.files;
-  if (!file) return;
 
-  try {
-    const text = await file.text();
-    const importedQuotes = parseUploadedQuotes(text, file.name);
-    if (importedQuotes.length === 0) {
-      showToast("No quotes found in that file.");
-      return;
+if (sidebarToggle && appShell && sidebar) {
+  sidebarToggle.addEventListener("click", () => {
+    const collapsed = appShell.classList.toggle("sidebar-collapsed");
+    sidebar.classList.toggle("is-collapsed", collapsed);
+    sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+    sidebarToggle.setAttribute("aria-label", collapsed ? "Open sidebar" : "Collapse sidebar");
+  });
+}
+
+if (uploadButton && uploadInput) {
+  uploadButton.addEventListener("click", () => uploadInput.click());
+  uploadInput.addEventListener("change", async () => {
+    const [file] = uploadInput.files;
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const importedQuotes = parseUploadedQuotes(text, file.name);
+      if (importedQuotes.length === 0) {
+        showToast("No quotes found in that file.");
+        return;
+      }
+      quotes.push(...importedQuotes);
+      render();
+      showToast(`${importedQuotes.length} quote${importedQuotes.length === 1 ? "" : "s"} uploaded.`);
+    } catch (error) {
+      console.error("Could not upload quotes:", error);
+      showToast("Could not upload that file. Check its format.");
+    } finally {
+      uploadInput.value = "";
     }
-    quotes.push(...importedQuotes);
-    render();
-    showToast(`${importedQuotes.length} quote${importedQuotes.length === 1 ? "" : "s"} uploaded.`);
-  } catch (error) {
-    console.error("Could not upload quotes:", error);
-    showToast("Could not upload that file. Check its format.");
-  } finally {
-    uploadInput.value = "";
-  }
-});
+  });
+}
+
 document.querySelector("#close-dialog").addEventListener("click", closeDialog);
 document.querySelector("#cancel-dialog").addEventListener("click", closeDialog);
 quoteDialog.addEventListener("click", (event) => {
   if (event.target === quoteDialog) closeDialog();
 });
+
 quoteForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const formData = new FormData(quoteForm);
@@ -435,9 +478,10 @@ quoteForm.addEventListener("submit", async (event) => {
   };
   if (!values.quote) return;
 
+  const submitButton = quoteForm.querySelector('[type="submit"]');
+  submitButton.disabled = true;
+
   if (editingId) {
-    const submitButton = quoteForm.querySelector('[type="submit"]');
-    submitButton.disabled = true;
     try {
       const response = await fetch(`/api/v1/quotes/edit-quote/${encodeURIComponent(editingId)}`, {
         method: "PUT",
@@ -450,7 +494,7 @@ quoteForm.addEventListener("submit", async (event) => {
         })
       });
       await readApiResponse(response);
-      quotes = quotes.map((quote) => quote.id === editingId ? { ...quote, ...values } : quote);
+      quotes = quotes.map((quote) => (quote.id === editingId ? { ...quote, ...values } : quote));
       closeDialog();
       render();
       showToast("Your quote has been updated ♡");
@@ -463,8 +507,6 @@ quoteForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  const submitButton = quoteForm.querySelector('[type="submit"]');
-  submitButton.disabled = true;
   try {
     const response = await fetch("/api/v1/quotes/add-quote", {
       method: "POST",
@@ -481,12 +523,13 @@ quoteForm.addEventListener("submit", async (event) => {
   } catch (error) {
     console.error("Could not save quote:", error);
     showToast(`Could not save quote: ${error.message}`);
-    return;
-  } finally {
     submitButton.disabled = false;
+    return;
   }
 
+  submitButton.disabled = false;
   closeDialog();
+
   try {
     await fetchQuotes();
     showToast("A new quote has been saved ♡");
@@ -495,8 +538,37 @@ quoteForm.addEventListener("submit", async (event) => {
     showToast("Quote saved, but could not refresh the collection.");
   }
 });
+
 searchInput.addEventListener("input", render);
+
+if (refreshButton) {
+  refreshButton.addEventListener("click", async () => {
+    searchInput.value = "";
+    categoryFilter.value = "All";
+    favoritesOnly = false;
+    recentlyFirst = false;
+
+    document.querySelectorAll(".main-nav .nav-item").forEach((link) => link.classList.remove("active"));
+    const collectionLink = document.querySelector('[href="#collection"]');
+    if (collectionLink) collectionLink.classList.add("active");
+
+    refreshButton.disabled = true;
+    try {
+      await fetchQuotes();
+      showToast("Collection refreshed ♡");
+    } catch (error) {
+      console.error("Could not refresh quotes:", error);
+      render();
+      showToast("Could not refresh from server, showing current quotes.");
+    } finally {
+      refreshButton.disabled = false;
+      searchInput.focus();
+    }
+  });
+}
+
 categoryFilter.addEventListener("change", render);
+
 document.querySelector('[href="#favorites"]').addEventListener("click", (event) => {
   event.preventDefault();
   favoritesOnly = !favoritesOnly;
@@ -505,6 +577,7 @@ document.querySelector('[href="#favorites"]').addEventListener("click", (event) 
   document.querySelector('[href="#collection"]').classList.toggle("active", !favoritesOnly);
   render();
 });
+
 document.querySelector('[href="#categories"]').addEventListener("click", (event) => {
   event.preventDefault();
   recentlyFirst = true;
@@ -514,6 +587,7 @@ document.querySelector('[href="#categories"]').addEventListener("click", (event)
   document.querySelector('[href="#collection"]').classList.remove("active");
   render();
 });
+
 document.querySelector('[href="#collection"]').addEventListener("click", () => {
   favoritesOnly = false;
   recentlyFirst = false;
@@ -522,6 +596,7 @@ document.querySelector('[href="#collection"]').addEventListener("click", () => {
   document.querySelector('[href="#collection"]').classList.add("active");
   render();
 });
+
 document.addEventListener("keydown", (event) => {
   if (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
     event.preventDefault();
@@ -534,3 +609,4 @@ fetchQuotes().catch((error) => {
   render();
   showToast(`Could not load quotes: ${error.message}`);
 });
+
