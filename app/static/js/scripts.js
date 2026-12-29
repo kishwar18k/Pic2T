@@ -293,7 +293,7 @@ function createQuoteCard(quote) {
   remove.type = "button";
   remove.setAttribute("aria-label", "Delete quote");
   remove.append(makeElement("span", "action-icon", "×"), document.createTextNode("Delete"));
-  remove.addEventListener("click", () => deleteQuote(quote));
+  remove.addEventListener("click", () => deleteQuote(quote, remove));
 
   actions.append(copy, edit, remove);
   bottom.append(date, actions);
@@ -355,10 +355,21 @@ async function copyQuote(text) {
   }
 }
 
-function deleteQuote(quote) {
-  quotes = quotes.filter((item) => item.id !== quote.id);
-  render();
-  showToast("Your quote has been deleted.");
+async function deleteQuote(quote, button) {
+  button.disabled = true;
+  try {
+    const response = await fetch(`/api/v1/quotes/delete-quote/${encodeURIComponent(quote.id)}`, {
+      method: "DELETE"
+    });
+    await readApiResponse(response);
+    quotes = quotes.filter((item) => item.id !== quote.id);
+    render();
+    showToast("Your quote has been deleted.");
+  } catch (error) {
+    console.error("Could not delete quote:", error);
+    showToast(`Could not delete quote: ${error.message}`);
+    button.disabled = false;
+  }
 }
 
 function openDialog(quote) {
