@@ -76,7 +76,6 @@ The application focuses on extracting text displayed visually in a Reel, not con
 | OCR | Tesseract.js |
 | Backend | Python + FastAPI |
 | Database | MongoDB |
-| Image Storage | Cloudinary |
 | Authentication | JWT |
 | API Communication | Fetch API / Axios |
 | Version Control | Git + GitHub |
@@ -106,30 +105,7 @@ The extension sends the extracted text, screenshot and Reel URL to the FastAPI b
 
 ### Step 6: Store Data
 - MongoDB stores quote information.
-- Cloudinary stores screenshots.
 - The backend associates each quote with its owner.
 
-### Step 7: Access Collection
-Users can access their saved quotes through the React dashboard.
 
----
-
-## 🗄️ 6. Database Design
-
-### Users Collection
-
-```json
-{
-  "_id": "user_id",
-  "name": "User Name",
-  "email": "user@example.com",
-  "password_hash": "hashed_password",
-  "created_at": "timestamp"
-}
-```
-
-### Quotes Collection
-
-```json
-{
  
