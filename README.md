@@ -4,6 +4,8 @@ Pic2T is a Chrome extension and web application for saving useful text found in 
 
 Select an area on an Instagram page, and the extension captures it, sends the image to the FastAPI backend, extracts text with Tesseract OCR, and saves the result to MongoDB. Saved quotes can be viewed, searched, categorized, filtered, edited, favorited, and deleted from the web dashboard.
 
+### Live link : https://pic2t.onrender.com/
+
 ## Screenshots
 
 ### Chrome Extension
