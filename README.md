@@ -1,111 +1,153 @@
-# 🎬 Pic2T – Instagram Reel Quote Extractor & Saver
+# Pic2T
 
-**Capture. Extract. Save. Organize.**
+Pic2T is a Chrome extension and web application for saving useful text found in Instagram Reels.
 
-ReelQuote is a Chrome Extension and web-based application that allows users to capture motivational quotes, coding snippets, educational content, and other useful text displayed inside Instagram Reels.
+Select an area on an Instagram page, and the extension captures it, sends the image to the FastAPI backend, extracts text with Tesseract OCR, and saves the result to MongoDB. Saved quotes can be viewed, searched, categorized, filtered, edited, favorited, and deleted from the web dashboard.
 
-Instead of manually writing down quotes or taking screenshots and storing them randomly, users can capture the visible Reel content with one click.
-
-The application uses **Optical Character Recognition (OCR)** to extract text directly from screenshots. Users can edit the extracted text, save it with the original Instagram Reel link, and organize everything in their personal collection.
-
----
-
-## 🎯 1. Project Objective
-
-The main objective is to make saving useful content from Instagram Reels simple and organized.
-
-The application focuses on extracting text displayed visually in a Reel, not converting audio or speech into text.
-
-### Example Workflow
-
-1. User opens Instagram in Chrome.
-2. User watches a Reel containing motivational or educational text.
-3. User clicks the ReelQuote Chrome Extension.
-4. The extension captures the visible Reel screenshot.
-5. OCR extracts the text from the screenshot.
-6. User reviews and edits the extracted text.
-7. User saves the screenshot, extracted text, and original Reel URL.
-8. The saved content appears in the user's personal web dashboard.
-
----
-
-## ✨ 2. Core Features
+## Screenshots
 
 ### Chrome Extension
-- One-click screenshot capture.
-- Detect the visible Instagram Reel video area.
-- Crop the screenshot to the video region.
-- Extract visible text using OCR.
-- Preview extracted text.
-- Edit OCR results before saving.
-- Capture the original Instagram Reel URL.
-- Send saved content to the backend.
 
-### Web Application
-- User registration and login.
-- Personal dashboard.
-- Saved quote collection.
-- Screenshot preview.
-- Extracted text management.
-- Search and filtering.
-- Categories and tags.
-- Favourite quotes.
-- Original Instagram Reel links.
-- Personal notes.
-- Delete and update saved content.
+![Pic2T Chrome extension popup](./images/image.webp)
 
-### Task Management
-- Convert saved quotes into tasks.
-- Create personal goals.
-- Mark tasks as completed.
-- Track daily progress.
+### Web Dashboard
 
----
+![Pic2T web dashboard](./images/image1.webp)
 
-## 🛠️ 3. Technology Stack
+## Features
 
-| Component | Technology |
-|---|---|
-| Web Frontend | React.js |
-| Build Tool | Vite |
-| Styling | CSS / Tailwind CSS |
-| Chrome Extension | JavaScript |
-| Extension Standard | Chrome Manifest V3 |
-| Screenshot Capture | Chrome Tabs API |
-| Image Processing | HTML Canvas API |
-| OCR | Tesseract.js |
-| Backend | Python + FastAPI |
+- Capture a selected area of an active Instagram Reel page
+- Extract text from PNG, JPEG, and WEBP images
+- Save OCR results to MongoDB
+- Upload images directly from the web dashboard
+- Add, edit, search, and delete quotes
+- Filter quotes by category
+- Mark quotes as favorites
+- Switch between light and dark themes
+- Responsive quote collection interface
+
+## Technology Stack
+
+| Area | Technology |
+| --- | --- |
+| Backend | Python 3.12, FastAPI, Uvicorn |
+| Templates | Jinja2 |
+| Frontend | HTML, CSS, Vanilla JavaScript |
 | Database | MongoDB |
-| Authentication | JWT |
-| API Communication | Fetch API / Axios |
-| Version Control | Git + GitHub |
+| Database Driver | Motor, PyMongo |
+| OCR | Tesseract OCR, pytesseract |
+| Image Processing | Pillow |
+| Browser Extension | Chrome Manifest V3, JavaScript |
+| Configuration | python-dotenv |
+| Containerization | Docker |
+| Version Control | Git, GitHub |
 
-## 🔄 5. Application Workflow
+## Project Structure
 
-### Step 1: Open Instagram Reel
-The user opens Instagram through the Chrome browser.
+```text
+Pic2T/
+├── app/
+│   ├── app.py                  # FastAPI application entry point
+│   ├── database.py             # MongoDB connection configuration
+│   ├── routes/
+│   │   ├── image_upload.py     # Image upload and OCR endpoint
+│   │   └── quote.py            # Quote CRUD API endpoints
+│   ├── schemas/
+│   │   └── quote_schema.py     # Quote request validation
+│   ├── services/
+│   │   └── ocr_service.py      # Tesseract OCR and image preprocessing
+│   ├── static/
+│   │   ├── css/style.css
+│   │   └── js/scripts.js
+│   ├── templates/
+│   │   └── index.html
+│   └── test/
+│       └── test_ocr.py
+├── extension/
+│   ├── manifest.json           # Chrome Manifest V3 configuration
+│   ├── popup.html
+│   ├── popup.css
+│   ├── popup.js
+│   └── background.js
+├── images/
+│   ├── image.webp              # Chrome extension screenshot
+│   └── image1.webp             # Web dashboard screenshot
+├── DockerFile
+├── requirements.txt
+└── README.md
+```
 
-### Step 2: Capture Screenshot
-The Chrome Extension captures the visible browser tab when the user clicks the Save button.
+## API Endpoints
 
-The extension identifies the video region and crops the screenshot.
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/` | Web dashboard |
+| `GET` | `/health` | Health check |
+| `GET` | `/api/v1/quotes/get-quotes` | Get saved quotes |
+| `POST` | `/api/v1/quotes/add-quote` | Add a quote |
+| `PUT` | `/api/v1/quotes/edit-quote/{quote_id}` | Update a quote |
+| `DELETE` | `/api/v1/quotes/delete-quote/{quote_id}` | Delete a quote |
+| `POST` | `/api/v1/quotes/upload-images` | Upload and extract text from an image |
 
-### Step 3: Extract Text
-Tesseract.js processes the screenshot and identifies the visible text.
+## Local Setup
 
-The first version processes one screenshot at a time.
+### 1. Install Python dependencies
 
-### Step 4: Preview and Edit
-The extension displays the extracted text and screenshot.
+Python 3.12 is used in the Docker setup.
 
-Users can correct OCR mistakes before saving.
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
 
-### Step 5: Save Content
-The extension sends the extracted text, screenshot and Reel URL to the FastAPI backend.
+### 2. Install Tesseract OCR
 
-### Step 6: Store Data
-- MongoDB stores quote information.
-- The backend associates each quote with its owner.
+Install Tesseract OCR and make sure `tesseract` is available on your system. On Windows, the OCR service expects Tesseract at:
+
+```text
+C:\Users\<username>\AppData\Local\Programs\Tesseract-OCR\tesseract.exe
+```
+
+### 3. Configure MongoDB
+
+Create a `.env` file in the project root:
+
+```env
+MONGO_URL=mongodb://localhost:27017
+```
+
+For MongoDB Atlas, use the Atlas connection string for `MONGO_URL`.
+
+### 4. Start the backend
+
+```powershell
+cd app
+uvicorn app:app --reload --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000`.
+
+## Chrome Extension Setup
+
+1. Open `chrome://extensions/`.
+2. Enable **Developer mode**.
+3. Click **Load unpacked**.
+4. Select the `extension` folder.
+5. Open Instagram and activate the Pic2T extension.
+6. Select the area that contains the quote.
+
+The extension currently sends uploads to `http://127.0.0.1:8000/api/v1/quotes/upload-images`.
+
+## Docker
+
+```powershell
+docker build -f DockerFile -t pic2t .
+docker run --env MONGO_URL="<your-mongodb-url>" -p 8000:8000 pic2t
+```
+
+## Developers
+- **Kishwar Khan**
+- **Subhadip Bar**
 
 
- 
