@@ -142,7 +142,7 @@ The extension currently sends uploads to `http://127.0.0.1:8000/api/v1/quotes/up
 ## Docker
 
 ```powershell
-docker build -f DockerFile -t pic2t .
+docker build -f app/Dockerfile -t pic2t .
 docker run --env MONGO_URL="<your-mongodb-url>" -p 8000:8000 pic2t
 ```
 
