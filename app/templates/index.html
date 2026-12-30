@@ -73,8 +73,11 @@
           </div>
           <div class="page-heading-actions">
             <button class="add-button" id="add-quote" type="button"><span aria-hidden="true">+</span> Add a quote</button>
-            <button class="upload-button" id="upload-quote" type="button">Upload Image</button>
-            <input id="upload-input" type="file" accept=".json,.txt,.csv" hidden />
+            <button class="upload-button" id="upload-quote" type="button">
+              <span class="upload-button-label">Upload Image</span>
+              <span class="upload-spinner" aria-hidden="true"></span>
+            </button>
+            <input id="upload-input" type="file" accept="image/jpeg,image/png,image/webp,.json,.txt,.csv" hidden />
           </div>
         </section>
 
@@ -171,6 +174,6 @@
       
     </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="{{ url_for('static', path='/js/scripts.js') }}?v=delete-quote-api"></script>
+    <script src="{{ url_for('static', path='/js/scripts.js') }}?v=image-upload-loader"></script>
   </body>
 </html>

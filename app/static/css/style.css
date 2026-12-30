@@ -147,6 +147,18 @@ h1 em { color: var(--pink); font-weight: 700; }
 .page-description { margin: 12px 0 0; color: #9b8e96; font-size: 12px; }
 .add-button { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 4px; padding: 11px 16px; border: 0; border-radius: 9px; background: #df78a0; box-shadow: 0 6px 15px #e783aa35; color: white; font-size: 12px; font-weight: 700; transition: background .2s, transform .2s; }
 .upload-button { display: inline-flex; align-items: center; justify-content: center; margin-bottom: 4px; padding: 11px 16px; background: #ffffff; color: #000000; font-size: 12px; font-weight: 700; }
+.upload-button { gap: 8px; }
+.upload-button:disabled { cursor: wait; opacity: .8; }
+.upload-spinner {
+  display: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50% !important;
+  animation: loader-spin .7s linear infinite;
+}
+.upload-button.is-loading .upload-spinner { display: inline-block; }
 .add-button:hover { background: #ce608b; transform: translateY(-1px); }
 .add-button span { font-size: 18px; font-weight: 400; line-height: 12px; }
 
@@ -330,6 +342,37 @@ textarea:active {
 :root[data-theme="dark"] .loader-spinner {
   border-color: #f4edf1;
   border-top-color: transparent;
+}
+
+:root[data-theme="dark"] button,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .search-box {
+  border-color: #6b5661 !important;
+  box-shadow: 3px 3px 0 #080608 !important;
+}
+
+:root[data-theme="dark"] .brand-mark {
+  border-color: #6b5661 !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] .quote-mark {
+  color: #f09aba !important;
+}
+
+:root[data-theme="dark"] .favorite-button,
+:root[data-theme="dark"] .card-action {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="dark"] .favorite-button.is-favorite,
+:root[data-theme="dark"] .favorite-button:hover,
+:root[data-theme="dark"] .card-action:hover {
+  color: #ffabd0 !important;
 }
 
 @media (min-width: 1500px) {

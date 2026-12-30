@@ -6,10 +6,21 @@ from PIL import (
     ImageEnhance,
     ImageFilter
 )
-
+import os
+import shutil
 from io import BytesIO
 from pytesseract import Output
 
+
+if os.name == "nt":
+    pytesseract.pytesseract.tesseract_cmd = (
+        r"C:\Users\ytsub\AppData\Local\Programs\Tesseract-OCR\tesseract.exe"
+    )
+else:
+    pytesseract.pytesseract.tesseract_cmd = (
+        shutil.which("tesseract") or "/usr/bin/tesseract"
+    )
+    
 
 def preprocess_image(image):
 

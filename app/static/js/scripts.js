@@ -442,7 +442,35 @@ if (uploadButton && uploadInput) {
     const [file] = uploadInput.files;
     if (!file) return;
 
+    const uploadLabel = uploadButton.querySelector(".upload-button-label");
+    const originalLabel = uploadLabel.textContent;
+    uploadButton.disabled = true;
+    uploadButton.classList.add("is-loading");
+    uploadButton.setAttribute("aria-busy", "true");
+    uploadLabel.textContent = "Processing...";
+    const isImage = file.type.startsWith("image/") || /\.(jpe?g|png|webp)$/i.test(file.name);
+
     try {
+      if (isImage) {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await fetch("/api/v1/quotes/upload-images", {
+          method: "POST",
+          body: formData
+        });
+        await readApiResponse(response);
+
+        try {
+          await fetchQuotes();
+          showToast("Image processed and quote saved.");
+        } catch (error) {
+          console.error("Image was processed, but the collection could not be refreshed:", error);
+          showToast("Image processed, but could not refresh the collection.");
+        }
+        return;
+      }
+
       const text = await file.text();
       const importedQuotes = parseUploadedQuotes(text, file.name);
       if (importedQuotes.length === 0) {
@@ -453,9 +481,13 @@ if (uploadButton && uploadInput) {
       render();
       showToast(`${importedQuotes.length} quote${importedQuotes.length === 1 ? "" : "s"} uploaded.`);
     } catch (error) {
-      console.error("Could not upload quotes:", error);
-      showToast("Could not upload that file. Check its format.");
+      console.error("Could not upload file:", error);
+      showToast(isImage ? `Could not process image: ${error.message}` : "Could not upload that file. Check its format.");
     } finally {
+      uploadButton.disabled = false;
+      uploadButton.classList.remove("is-loading");
+      uploadButton.removeAttribute("aria-busy");
+      uploadLabel.textContent = originalLabel;
       uploadInput.value = "";
     }
   });
