@@ -243,7 +243,7 @@ h1 em { color: var(--pink); font-weight: 700; }
 .dialog-close { width: 31px; height: 31px; border: 1px solid var(--line); border-radius: 50%; background: white; color: #907f88; font-size: 20px; }
 .field-label { display: grid; gap: 7px; margin: 0 0 15px; color: #766771; font-size: 11px; font-weight: 700; }
 .field-label textarea, .field-label input, .field-label select { width: 100%; padding: 10px 11px; border: 1px solid #eadfe4; border-radius: 8px; outline: none; background: white; color: #473b42; font-size: 12px; font-weight: 400; }
-.field-label textarea { width: 440px; max-width: 100%; height: 180px; resize: none; line-height: 1.5; }
+#quote-text { width: 100%; height: 180px; resize: none; line-height: 1.5; }
 .field-label textarea:focus, .field-label input:focus, .field-label select:focus { border-color: #df8cab; box-shadow: 0 0 0 3px #fceaf1; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .optional-label { color: #b4a8ae; font-weight: 400; }
@@ -295,6 +295,11 @@ textarea:active {
 :root[data-theme="dark"] *,
 :root[data-theme="dark"] *::placeholder {
   color: #f4edf1 !important;
+}
+
+:root[data-theme="dark"] .summary-icon {
+  background: #3a2933;
+  color: #ffabd0 !important;
 }
 
 :root[data-theme="dark"] .sidebar,
